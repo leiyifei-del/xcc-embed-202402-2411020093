@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>实验报告 实验3 PWM调光与按键控制呼吸灯</title>
+<style>
+:root {
+  --typography-fontSize-h1: 16pt;
+  --typography-fontSize-h2: 14pt;
+  --typography-fontSize-body: 12pt;
+  --typography-fontSize-cover: 26pt;
+  --typography-fontFamily-heading: "SimHei";
+  --typography-fontFamily-body: "SimSun";
+  --typography-fontFamily-mono: "Consolas";
+  --typography-lineHeight-body: 1.6;
+  --typography-fontWeight-bold: 700;
+  --fs-h1: var(--typography-fontSize-h1);
+  --fs-h2: var(--typography-fontSize-h2);
+  --fs-body: var(--typography-fontSize-body);
+  --fs-cover: var(--typography-fontSize-cover);
+  --ff-heading: var(--typography-fontFamily-heading);
+  --ff-body: var(--typography-fontFamily-body);
+  --ff-mono: var(--typography-fontFamily-mono);
+  --lh-body: var(--typography-lineHeight-body);
+  --fw-bold: var(--typography-fontWeight-bold);
+  --color-primary: #1565C0;
+  --color-text: #212121;
+  --color-muted: #616161;
+  --color-border: #B0BEC5;
+  --color-code-bg: #F4F6F8;
+  --spacing-zero: 0;
+  --spacing-auto: auto;
+  --spacing-paragraph: 0.7em;
+  --spacing-section: 1.4em;
+  --spacing-cell: 0.4em;
+  --spacing-cover: 1.2em;
+  --indent-body: 2em;
+  --align-center: center;
+  --align-left: left;
+  --align-justify: justify;
+  --border-thin: 1px;
+  --border-style-solid: solid;
+  --width-full: 100%;
+  --page-content-width: 15.6cm;
+}
+@page { @bottom-center { content: counter(page); } }
+@page cover { @bottom-center { content: none; } }
+section[role="cover"] { page: cover; }
+body {
+  max-width: var(--page-content-width);
+  margin-left: var(--spacing-auto);
+  margin-right: var(--spacing-auto);
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  line-height: var(--lh-body);
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: var(--align-center);
+  text-indent: var(--spacing-zero);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-cover);
+}
+.cover-subtitle {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-align: var(--align-center);
+  text-indent: var(--spacing-zero);
+  margin-bottom: var(--spacing-cover);
+}
+.cover-meta {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-muted);
+  text-align: var(--align-center);
+  text-indent: var(--spacing-zero);
+  margin-top: var(--spacing-cover);
+}
+.chapter-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: var(--align-left);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-paragraph);
+}
+.body-text {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: var(--align-justify);
+  text-indent: var(--indent-body);
+  line-height: var(--lh-body);
+  margin-bottom: var(--spacing-paragraph);
+}
+.body-list {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  line-height: var(--lh-body);
+  margin-bottom: var(--spacing-paragraph);
+}
+.body-list-item {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  line-height: var(--lh-body);
+  text-align: var(--align-justify);
+  margin-bottom: var(--spacing-paragraph);
+}
+.table-caption {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-align: var(--align-center);
+  text-indent: var(--spacing-zero);
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-paragraph);
+}
+.data-table, .info-table {
+  width: var(--width-full);
+  border-collapse: collapse;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  margin-bottom: var(--spacing-paragraph);
+}
+.data-table th, .data-table td, .info-table th, .info-table td {
+  border: var(--border-thin) var(--border-style-solid) var(--color-border);
+  padding: var(--spacing-cell);
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: var(--align-left);
+  vertical-align: top;
+}
+.data-table th, .info-table th {
+  font-family: var(--ff-heading);
+  font-weight: var(--fw-bold);
+}
+.figure-placeholder {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-muted);
+  text-align: var(--align-center);
+  text-indent: var(--spacing-zero);
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-paragraph);
+}
+.code-block {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  background-color: var(--color-code-bg);
+  padding: var(--spacing-cell);
+  margin-bottom: var(--spacing-paragraph);
+  line-height: var(--lh-body);
+}
+.code-text {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+}
+.inline-code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+}
+</style>
+</head>
+<body>
+<section role="cover" data-margin-top="2.5" data-margin-bottom="2.5" data-margin-left="2.5" data-margin-right="2.5">
+  <p class="cover-title">实 验 报 告</p>
+  <p class="cover-subtitle">实验3 PWM调光与按键控制呼吸灯</p>
+  <table class="info-table">
+    <thead>
+      <tr><th>项目</th><th>内容</th><th>项目</th><th>内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>课程</td><td>嵌入式系统</td><td>实验名称</td><td>实验3 PWM调光与按键控制呼吸灯</td></tr>
+      <tr><td>学院</td><td>计算与智能学院</td><td>年级专业</td><td>2024级电子信息工程2班</td></tr>
+      <tr><td>学生姓名</td><td>雷奕菲</td><td>学号</td><td>2411020093</td></tr>
+    </tbody>
+  </table>
+  <p class="cover-meta">工程名称：08-10_02_PWM_BreathingLED</p>
+</section>
+
+<section role="body" data-page-restart="1" data-margin-top="2.5" data-margin-bottom="2.5" data-margin-left="2.5" data-margin-right="2.5">
+  <h1 class="chapter-title" id="sec-1">实验目的</h1>
+  <ol class="body-list">
+    <li class="body-list-item">根据定时器输入时钟计算 PWM 频率、有效占空比和灯效变化周期。</li>
+    <li class="body-list-item">使用 TIM10_CH1 输出 PWM，通过改变 CCR1 控制 LED 亮度。</li>
+    <li class="body-list-item">使用外部中断记录按键候选事件，在主循环中完成消抖和模式切换。</li>
+    <li class="body-list-item">说明 EXTI、TIM6、主循环、TIM10 硬件各自承担的工作。</li>
+    <li class="body-list-item">对程序修改先作预测，再通过实际现象或仪器测量验证。</li>
+  </ol>
+
+  <h1 class="chapter-title" id="sec-2">实验要求</h1>
+  <p class="body-text">（1）预习要求。阅读《STM32F4xx 参考手册》定时器章节中 PWM 模式、预分频器 PSC、自动重载寄存器 ARR、比较寄存器 CCR 的作用；理解 TIM6 基本定时器的更新中断与 TIM10 单通道定时器的区别；复习 GPIO 外部中断 EXTI 的下降沿触发方式与主循环查询式按键消抖状态机；预习 STM32CubeMX 的定时器与 NVIC 配置界面，明确 APB 总线时钟在预分频非 1 时定时器时钟加倍的规则。</p>
+  <p class="body-text">（2）操作规范。开发板由 USB 供电，供电电压为 5 V，不得接入高于 5 V 的电源；插拔杜邦线、短接 P8 跳线前必须先断电；ST-Link 与开发板必须共地，SWDIO、SWCLK 不得接反；接触开发板前先释放静电，避免直接触摸芯片引脚；下载失败时不要带电反复插拔，应先检查 BOOT0 是否接地。</p>
+  <p class="body-text">（3）报告格式。报告中需包含时钟树、TIM6 与 TIM10 参数、PE0 外部中断及 NVIC 配置截图，主循环关键代码，定时器参数计算与灯效周期表（表2），编译结果与运行效果照片，以及修改参数前后的预测—验证记录表（表3）。图片位置在正文中预留，标注“图1～图6”图位，由实验者按实际截图填入。</p>
+
+  <h1 class="chapter-title" id="sec-3">实验环境</h1>
+  <p class="body-text">（1）设备清单。STM32F407ZET6 开发板 1 块（板载 CMSIS-DAP 调试模块、SWD 接口、8 MHz 外部晶振）；PC 机 1 台；USB 数据线 1 根；短接 P8 的 2、3 脚所用跳线帽 1 个。</p>
+  <p class="body-text">（2）操作系统。Windows 11（64 位）。</p>
+  <p class="body-text">（3）软件工具。STM32CubeMX、Keil MDK、STM32F4 HAL 库、STM32F4xx 器件支持包。</p>
+  <p class="table-caption">表1 实验环境与硬件连接</p>
+  <table class="data-table">
+    <thead><tr><th>项目</th><th>要求</th></tr></thead>
+    <tbody>
+      <tr><td>主控芯片</td><td>STM32F407ZET6</td></tr>
+      <tr><td>下载与调试</td><td>板载 CMSIS-DAP 模块，SWD 接口</td></tr>
+      <tr><td>开发工具</td><td>STM32CubeMX、Keil MDK、STM32F4 HAL库</td></tr>
+      <tr><td>按键</td><td>K1，信号端连接 PE0，上拉，按下低电平</td></tr>
+      <tr><td>按键行连接</td><td>P8 的 2、3 脚短接，使 K1 所在行接地</td></tr>
+      <tr><td>LED</td><td>L7，连接 PF6，低电平点亮</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="chapter-title" id="sec-4">实验内容</h1>
+  <p class="body-text">（1）实验任务。使用 STM32F407ZET6 开发板，通过 HAL 库实现一个按键控制的 LED 灯效程序。程序应支持常亮、闪烁、呼吸三种模式，并通过 K1 按键循环切换。本实验在实验 3 的按键中断与定时节拍程序基础上完成。课堂完成基本功能，课后进一步计算、测试和解释程序行为。工程名称为 08-10_02_PWM_BreathingLED。</p>
+  <p class="body-text">（2）硬件连接与驱动原理。K1 的信号端接 PE0，端口配置为上拉输入，未按下时引脚为高电平；P8 的 2、3 脚短接后使 K1 所在行接地，按下 K1 时 PE0 被拉低，产生下降沿并触发 EXTI0。L7 连接 PF6，采用低电平点亮的灌电流接法；PF6 配置为 TIM10_CH1 的 AF3 复用推挽输出，不再由 GPIO 翻转控制。TIM10 工作于 PWM1 模式且输出比较极性设为低（TIM_OCPOLARITY_LOW），因此一个周期内输出低电平的时间占比等于 CCR1/(ARR+1)=CCR1/800。该占比正是 LED 的有效导通占空比：CCR1=0 时占空比 0%，LED 全灭；CCR1=800 时占空比 100%，LED 全亮。改变 CCR1 即可改变亮度，无需 CPU 干预 PWM 波形的逐周期产生。</p>
+  <p class="figure-placeholder">【图1位置：STM32CubeMX 时钟树配置截图】</p>
+  <p class="body-text">（3）软件设计与参数计算。</p>
+  <p class="body-text">① 时钟配置。<span class="inline-code">SystemClock_Config()</span> 使能 HSE（8 MHz 外部晶振）作为 PLL 输入，PLLM=4、PLLN=168、PLLP=2，得到 SYSCLK = 8 MHz ÷ 4 × 168 ÷ 2 = 168 MHz。AHB 不分频，HCLK=168 MHz；APB1 四分频，PCLK1=42 MHz；APB2 二分频，PCLK2=84 MHz；Flash 等待周期为 5 WS。STM32F4 系列中，当 APB 预分频系数不为 1 时，定时器时钟为对应 PCLK 的 2 倍，故 TIM6 输入时钟为 84 MHz，TIM10 输入时钟为 168 MHz。这是后续所有频率计算的起点。</p>
+  <p class="body-text">② TIM6 应用节拍。TIM6 的 PSC=83、ARR=999、向上计数、自动重载预装载使能。计数时钟 = 84 MHz ÷ (83+1) = 1 MHz；更新事件频率 = 1 MHz ÷ (999+1) = 1 kHz，即每 1 ms 产生一次更新中断。<span class="inline-code">HAL_TIM_PeriodElapsedCallback()</span> 判断中断源为 TIM6 后仅调用 <span class="inline-code">App_Tick_Inc()</span>，使 s_tick_ms 加 1。中断中不进行按键消抖、不更新 CCR1，也不调用任何延时函数，仅提供时间基准。</p>
+  <p class="body-text">③ TIM10 PWM 输出。TIM10 的 PSC=20、ARR=799，计数时钟 = 168 MHz ÷ (20+1) = 8 MHz；PWM 频率 = 8 MHz ÷ (799+1) = 10 kHz，波形周期 100 µs。10 kHz 高于人眼可察觉的闪烁频率，配合低电平有效和 OC 低极性设置，亮度变化平滑。启动代码为 <span class="inline-code">HAL_TIM_PWM_Start(&amp;htim10, TIM_CHANNEL_1)</span>，此后 TIM10 硬件按 CCR1 自主输出 PWM。</p>
+  <p class="body-text">④ 按键事件与消抖。PE0 配置为 GPIO_MODE_IT_FALLING、GPIO_PULLUP，EXTI0 的 NVIC 优先级为 (1,0)；TIM6_DAC 中断优先级为 (0,0)，可打断按键中断以保证节拍准确。<span class="inline-code">HAL_GPIO_EXTI_Callback()</span> 只调用 <span class="inline-code">App_Key_Isr()</span> 递增候选事件计数 s_key_evt_cnt，不在中断里延时。主循环用 <span class="inline-code">Key_TakeEvents()</span> 在 PRIMASK 关中断的短临界区内原子取走并清零计数，避免“读出—清零”过程被中断打断而丢失事件。<span class="inline-code">Key_Task()</span> 每 1 ms 采样一次 PE0 电平，以四状态机 IDLE→PRESS_DEB→PRESSED→RELEASE_DEB→IDLE 完成消抖：连续 20 ms 低电平确认一次有效按下，连续 20 ms 高电平确认释放；确认按下后执行 (s_led_mode+1)%3 切换模式。</p>
+  <p class="body-text">⑤ 三种灯效。<span class="inline-code">Led_SetMode()</span> 在模式切换时重置时间基准：常亮模式令 CCR1=800 并保持；闪烁模式每 500 ms 在 800 与 0 之间翻转，完整亮灭周期为 1 s；呼吸模式每 5 ms 将 CCR1 改变 ±4，从 0 线性升到 800 再降到 0，完整周期 = 2 × (800/4) × 5 ms = 2000 ms，即 2 s。若将 BREATHE_STEP 由 4 改为 2，则周期变为 2 × (800/2) × 5 ms = 4000 ms，即 4 s。<span class="inline-code">Led_Apply()</span> 把 CCR1 限幅到 0～800 后写入比较寄存器，避免越界。</p>
+  <p class="body-text">⑥ 程序分工。四个执行主体的职责划分如表2所示，这种划分使中断服务程序尽可能短小，耗时操作全部留在主循环完成。</p>
+  <p class="table-caption">表2 各模块分工与关键参数</p>
+  <table class="data-table">
+    <thead><tr><th>模块</th><th>承担的工作</th><th>关键参数</th></tr></thead>
+    <tbody>
+      <tr><td>EXTI0 中断与回调</td><td>只记录 PE0 候选下降沿，置位候选事件计数，不消抖、不延时</td><td>PE0 上拉输入，下降沿触发，优先级 (1,0)</td></tr>
+      <tr><td>TIM6 周期中断</td><td>只把应用时间计数加 1，提供统一 1 ms 节拍</td><td>输入 84 MHz，PSC=83，ARR=999，1 ms，优先级 (0,0)</td></tr>
+      <tr><td>主循环 App_Loop()</td><td>原子取走事件、20 ms 消抖、切换模式、按时间更新 CCR1</td><td>每 1 ms 推进一次，消抖 20 ms</td></tr>
+      <tr><td>TIM10 硬件</td><td>按 CCR1 持续输出 PWM，CPU 不参与波形产生</td><td>输入 168 MHz，PSC=20，ARR=799，10 kHz</td></tr>
+    </tbody>
+  </table>
+  <p class="figure-placeholder">【图2位置：TIM6 与 TIM10 参数配置截图】</p>
+  <p class="figure-placeholder">【图3位置：PE0 外部中断与 NVIC 配置截图】</p>
+  <p class="body-text">⑦ 关键代码。主循环与回调的核心结构如下：</p>
+  <pre class="code-block"><code class="code-text">void App_Loop(void)
+{
+    static uint32_t last_ms = 0xFFFFFFFFU;
+    uint32_t now = s_tick_ms;
+    if (now == last_ms) { return; }      /* 未到下一个 1 ms，不忙等 */
+    last_ms = now;
+    Key_Task();                          /* 取事件 + 消抖 + 切换模式 */
+    Led_Task();                          /* 按时间条件更新 CCR1     */
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim-&gt;Instance == TIM6) { App_Tick_Inc(); }
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == KEY1_Pin) { App_Key_Isr(); }
+}
+
+static void Led_Apply(int32_t ccr)
+{
+    if (ccr &lt; 0) { ccr = 0; }
+    if (ccr &gt; 800) { ccr = 800; }
+    __HAL_TIM_SET_COMPARE(&amp;htim10, TIM_CHANNEL_1, (uint32_t)ccr);
+}</code></pre>
+  <p class="body-text">（4）实验步骤。① 在 STM32CubeMX 中新建基于 STM32F407ZET6 的工程，Debug 选择 CMSIS-DAP，PA13/PA14 自动作为 SWDIO/SWCLK。② 配置时钟树：HSE 8 MHz，PLLM=4、PLLN=168、PLLP=2，SYSCLK=168 MHz，AHB=/1、APB1=/4、APB2=/2。③ 配置 TIM6：PSC=83、ARR=999，使能更新中断。④ 配置 TIM10：PSC=20、ARR=799，PWM1 模式、CH1 极性 Low；PF6 自动复用为 TIM10_CH1（AF3）。⑤ 配置 PE0 为 GPIO_EXTI0、下降沿触发、上拉，并使能 EXTI0 中断。⑥ 设置 NVIC：TIM6 优先级 (0,0)，EXTI0 优先级 (1,0)。</p>
+  <p class="body-text">⑦ 生成 MDK-ARM 工程，在 USER CODE 区加入 app.c/app.h 并在 main.c 中调用 <span class="inline-code">App_Init()</span>、启动 TIM6 中断与 TIM10 PWM，主循环调用 <span class="inline-code">App_Loop()</span>。⑧ 编译并下载，确认 0 Error、0 Warning。⑨ 上电观察灯效，按 K1 记录模式切换顺序；用示波器观察 PF6 波形，测量 PWM 频率与占空比；按表3先预测再验证参数修改后的现象。</p>
+  <p class="figure-placeholder">【图4位置：Keil 编译结果截图】</p>
+  <p class="figure-placeholder">【图5位置：示波器测量的 TIM10_CH1 PWM 波形截图】</p>
+  <p class="body-text">（5）关键参数汇总。SYSCLK=HCLK=168 MHz，PCLK1=42 MHz，PCLK2=84 MHz；TIM6 输入 84 MHz、PSC=83、ARR=999、节拍 1 ms；TIM10 输入 168 MHz、PSC=20、ARR=799、PWM 频率 10 kHz、周期 100 µs；CCR1 有效范围 0～800，对应有效占空比 0%～100%；闪烁半周期 500 ms；呼吸步长 4/5 ms，基准周期 2 s；按键消抖 20 ms。</p>
+  <p class="figure-placeholder">【图6位置：呼吸灯运行效果照片，建议拍常亮/闪烁/呼吸各一张】</p>
+
+  <h1 class="chapter-title" id="sec-5">实验总结</h1>
+  <p class="body-text">（1）实验结果。程序下载运行后，L7 上电默认常亮；每按一次 K1，灯效按“常亮→闪烁→呼吸→常亮”循环切换。闪烁模式亮灭各 500 ms，肉眼可见约 1 Hz 的闪烁；呼吸模式亮度由暗到亮再由亮到暗平滑变化，按理论计算完整周期为 2 s。示波器在 PF6 上可测得约 10 kHz 的 PWM 波形，改变 CCR1 时波形占空比随之变化，与 LED 亮度变化一致。按理论预测将 BREATHE_STEP 由 4 改为 2 后，呼吸周期应变为 4 s；实测值与预测值的对比记录见表3，实测栏由实验者根据秒表或示波器读数填写。</p>
+  <p class="table-caption">表3 参数修改的预测与验证记录</p>
+  <table class="data-table">
+    <thead><tr><th>修改项</th><th>理论预测</th><th>实测结果（待填）</th><th>是否一致（待填）</th></tr></thead>
+    <tbody>
+      <tr><td>BREATHE_STEP 4→2</td><td>呼吸周期 2 s → 4 s</td><td></td><td></td></tr>
+      <tr><td>BLINK_HALF_MS 500→250</td><td>闪烁半周期 500 ms → 250 ms，完整周期 1 s → 0.5 s</td><td></td><td></td></tr>
+      <tr><td>TIM10 PSC 20→41</td><td>PWM 频率 10 kHz → 5 kHz，亮度调节关系不变</td><td></td><td></td></tr>
+      <tr><td>按键消抖 20 ms→100 ms</td><td>长按需更久才切换，短按可能被忽略</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="body-text">（2）错误分析与问题解决。① LED 常暗或亮度与 CCR1 变化方向相反。应检查 TIM10 输出比较极性是否设为 Low、LED 是否为低电平点亮；本设计使用 PWM1+低极性，CCR1 增大对应低电平占空比增大，灯更亮。② PF6 上没有 PWM 波形。原因是未把 PF6 设为 TIM10_CH1 的 AF3 复用模式，或遗漏 <span class="inline-code">HAL_TIM_PWM_Start(&amp;htim10, TIM_CHANNEL_1)</span>；复用为 PWM 输出后不能再按普通 GPIO 翻转。③ 按键无响应或一次按压切换多次。前者多因 P8 的 2、3 脚未短接导致按键行未接地，或 EXTI0 未使能；后者因未在中断中只记录事件、缺少 20 ms 消抖状态机；按本设计的“中断只记事件、主循环消抖”结构即可解决。</p>
+  <p class="body-text">④ 事件计数偶尔丢失。s_key_evt_cnt 的“读出—清零”不是原子操作，必须用 PRIMASK 关中断形成短临界区；仅声明 volatile 不足以保证多步操作不被打断。⑤ 呼吸灯卡在最亮或最暗。检查 s_led_dir 是否在到达 800/0 时正确反向，以及 <span class="inline-code">Led_Apply()</span> 的限幅是否生效。⑥ 修改代码后重新生成工程，自定义逻辑被覆盖。所有用户代码必须写在 USER CODE BEGIN/END 之间。</p>
+  <p class="body-text">（3）优化建议。① 通过修改 BREATHE_STEP 与 BREATHE_STEP_MS 可独立调节呼吸周期与平滑度，步长越小越平滑，但更新频率受 1 ms 主循环节拍限制。② 将按键扩展为长按/双击，可在现有四状态机上增加计时分支，无需改动中断结构。③ 若要进一步降低 CPU 占用，可把 CCR1 的渐变改为查表或 DMA 传输，但需权衡代码复杂度。④ 用示波器测量 PWM 频率与占空比、用秒表测量灯效周期，将实测值填入表3，可验证时钟配置与计算模型的一致性。⑤ 可在模式切换时加入短暂的渐暗过渡，避免亮度突变带来的视觉跳变。</p>
+</section>
+</body>
+</html>
